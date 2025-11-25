@@ -10,10 +10,14 @@ import java.util.Optional;
 
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
-    Optional<Usuario> findByEmail(String email);
+    @Query("SELECT u FROM Usuario u WHERE LOWER(u.email) = LOWER(:email)")
+    Optional<Usuario> findByEmail(@Param("email") String email);
+    
     List<Usuario> findByRol(String rol);
     List<Usuario> findByActivo(Integer activo);
-    boolean existsByEmail(String email);
+    
+    @Query("SELECT CASE WHEN COUNT(u) > 0 THEN true ELSE false END FROM Usuario u WHERE LOWER(u.email) = LOWER(:email)")
+    boolean existsByEmail(@Param("email") String email);
     
     @Query("SELECT u FROM Usuario u WHERE u.rol = :rol AND u.activo = :activo")
     List<Usuario> findByRolAndActivo(@Param("rol") String rol, @Param("activo") Integer activo);
